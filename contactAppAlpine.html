@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contacts App</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <script src="//unpkg.com/alpinejs" defer></script>
+  </head>
+  <body class="bg-gray-100 container mx-auto py-8">
+    
+    <div id="app" class="w-full bg-white rounded-lg shadow-lg flex flex-wrap overflow-hidden" x-data="contactApp()">
+      
+      <aside class="w-1/3 bg-gray-200 p-6 pb-12">
+        <h2 class="text-xl font-bold mb-4">Add a Contact</h2>
+        
+        <div class="mb-4">
+          <label class="block text-gray-700">Firstname</label>
+          <input type="text" x-model="newContact.firstname" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none" placeholder="Alex" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-gray-700">Lastname</label>
+          <input type="text" x-model="newContact.lastname" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none" placeholder="Doe" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-gray-700">Email</label>
+          <input type="email" x-model="newContact.email" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none" placeholder="alex.doe@gmail.com" />
+        </div>
+
+        <button @click="addContact()" class="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">
+          Add
+        </button>
+      </aside>
+
+      <section class="w-2/3 p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold mb-4">Contacts List</h2>
+          <p class="text-gray-600 mb-4">
+            Contacts Count : <span class="font-bold" x-text="contacts.length"></span>
+          </p>
+        </div>
+
+        <div class="mb-4">
+          <input type="text" x-model="search" class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none" placeholder="Search a contact" />
+        </div>
+
+        <div class="w-full rounded-lg overflow-hidden border border-gray-200">
+          <div class="flex bg-gray-200 font-bold text-gray-700 text-sm selection:bg-transparent">
+            
+            <div class="w-1/4 p-4 cursor-pointer hover:bg-gray-300 transition-colors flex items-center justify-between" @click="sortBy('firstname')">
+              <span>Firstname</span>
+              <span x-show="sortKey === 'firstname'" x-text="sortAsc ? '▲' : '▼'" class="text-xs text-gray-500"></span>
+            </div>
+            
+            <div class="w-1/4 p-4 cursor-pointer hover:bg-gray-300 transition-colors flex items-center justify-between" @click="sortBy('lastname')">
+              <span>Lastname</span>
+              <span x-show="sortKey === 'lastname'" x-text="sortAsc ? '▲' : '▼'" class="text-xs text-gray-500"></span>
+            </div>
+            
+            <div class="w-1/3 p-4 cursor-pointer hover:bg-gray-300 transition-colors flex items-center justify-between" @click="sortBy('email')">
+              <span>Email</span>
+              <span x-show="sortKey === 'email'" x-text="sortAsc ? '▲' : '▼'" class="text-xs text-gray-500"></span>
+            </div>
+            
+            <div class="w-1/4 p-4 text-right self-center">Actions</div>
+          </div>
+          
+          <div class="bg-white divide-y divide-gray-200">
+            <template x-for="(item, index) in triContacts()" :key="item.id">
+              <div class="flex items-center hover:bg-gray-50 p-2">
+                
+                <div class="w-1/4 p-2">
+                  <span x-show="!item.isEdited" x-text="item.firstname"></span>
+                  <input x-show="item.isEdited" type="text" x-model="item.firstname" class="px-2 py-1 border rounded w-full text-sm" />
+                </div>
+                
+                <div class="w-1/4 p-2">
+                  <span x-show="!item.isEdited" x-text="item.lastname"></span>
+                  <input x-show="item.isEdited" type="text" x-model="item.lastname" class="px-2 py-1 border rounded w-full text-sm" />
+                </div>
+                
+                <div class="w-1/3 p-2 truncate">
+                  <span x-show="!item.isEdited" x-text="item.email" class="text-gray-600"></span>
+                  <input x-show="item.isEdited" type="email" x-model="item.email" class="px-2 py-1 border rounded w-full text-sm" />
+                </div>
+                
+                <div class="w-1/4 p-2 text-right">
+                  <div class="flex justify-end space-x-1">
+                    <button x-show="item.isEdited" @click="item.isEdited = false; saveToLocalStorage()" class="bg-green-500 hover:bg-green-600 text-white py-1 px-3 rounded text-xs">
+                      <i class="fa-solid fa-check"></i>
+                    </button>
+                    <button x-show="!item.isEdited" @click="item.isEdited = true" class="bg-yellow-400 hover:bg-yellow-500 text-white py-1 px-3 rounded text-xs">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button x-show="!item.isEdited" @click="deleteContact(item.id)" class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded text-xs">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </template>
+            
+            <div x-show="triContacts().length === 0" class="p-4 text-center text-gray-500 text-sm">
+              No contacts found.
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="w-full bg-gray-500 text-white text-xs p-2">
+        &copy; EAFC 2026 Contacts App. All rights reserved.
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
